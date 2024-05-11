@@ -5,13 +5,6 @@ Created on Mon Apr 29 20:30:48 2024
 @author: lEO
 """
 
-
-
-
-ADJUST THE COLORS USING THAT SITE SO YOU CAN GET THE PERFECT PIE CHART
-
-
-
 # Import Libraries
 import numpy as np
 import pandas as pd
