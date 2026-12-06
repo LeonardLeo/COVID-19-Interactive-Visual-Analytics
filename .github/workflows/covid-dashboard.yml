@@ -21,8 +21,13 @@ jobs:
       - run: python -m unittest -v test_app
         working-directory: portfolio_app
       - run: python portfolio_app/package_app.py
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python portfolio_app/browser_check.py
       - uses: actions/upload-artifact@v4
         with:
           name: COVID-19-Policy-and-Outcomes-Dashboard
-          path: dist/COVID-19-Policy-and-Outcomes-Dashboard.zip
+          path: |
+            dist/COVID-19-Policy-and-Outcomes-Dashboard.zip
+            browser-review/
           if-no-files-found: error
