@@ -1,7 +1,7 @@
 name: Verify and package historical COVID dashboard
 on:
   push:
-    branches: [portfolio/covid-dashboard]
+    branches: [main, portfolio/covid-dashboard]
   pull_request:
     paths:
       - 'portfolio_app/**'

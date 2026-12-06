@@ -27,6 +27,10 @@ The original snapshot is retained without changing missing values. Dates and num
 
 The supplied source contains 14,013 country-date records for 173 country codes, from 1 March to 20 May 2020. The five indicators include missing reported values, which are deliberately retained rather than imputed. At the final snapshot date, confirmed cases were available for 171 of 173 country codes.
 
+## Application verification
+
+The [browser validation run](https://github.com/LeonardLeo/Data-Exploration-and-Visualization-Coursework-2/actions/runs/47703238513) passed all five original-data tests, extracted and launched the packaged application, switched the indicator and regional filters, verified rendered choropleth country shapes with external requests blocked, and checked for horizontal overflow at 1440 px and 390 px. Actual desktop and mobile screenshots are included in the workflow artifacts. The original snapshot and region mapping remain unchanged.
+
 ## Validation
 
 ```bash

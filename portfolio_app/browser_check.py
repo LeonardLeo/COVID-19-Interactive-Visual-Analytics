@@ -1,6 +1,5 @@
 """Run browser checks on the extracted distribution, not the source tree."""
 from pathlib import Path
-import base64
 import json
 import subprocess
 import sys
@@ -14,10 +13,7 @@ ROOT=Path.cwd()
 OUT=ROOT/"browser-review"
 OUT.mkdir(exist_ok=True)
 def screenshot(page,name):
-    data=page.screenshot(path=str(OUT/(name+".jpg")),type="jpeg",quality=65,full_page=True)
-    encoded=base64.b64encode(data).decode("ascii")
-    for i in range(0,len(encoded),6000):
-        print("SCREENSHOT_"+name+"_"+str(i//6000)+" "+encoded[i:i+6000],flush=True)
+    page.screenshot(path=str(OUT/(name+".jpg")),type="jpeg",quality=85,full_page=True)
 
 def check_width(page):
     sizes=page.evaluate("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
