@@ -17,11 +17,15 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:8050 in a browser. The geographical map may require an internet connection to retrieve Plotly's map outlines. No API key or token is required. The application reads CSVs directly rather than loading precomputed Python objects.
+Open http://127.0.0.1:8050 in a browser. The geographical map uses bundled Plotly.js v2.35.2 world topology. No API key, token or external map service is required. The map asset is attributed in THIRD_PARTY_NOTICES.txt; the country table remains authoritative for reported coverage where a historical country code has no polygon at this map resolution. The application reads CSVs directly rather than loading precomputed Python objects.
 
 ## Data treatment
 
 The original snapshot is retained without changing missing values. Dates and numeric fields are validated; country/date duplicates cause an explicit error. The country lookup is reduced to one mapping per country code; ambiguous mappings are labelled Multiple regions, while unmapped countries remain visible. Cases and deaths are cumulative reported counts. The two policy indicators are ordinal scores and the stringency index is a composite measure. The application does not calculate a misleading global sum of policy scores or claim causal effects.
+
+## Verified data coverage
+
+The supplied source contains 14,013 country-date records for 173 country codes, from 1 March to 20 May 2020. The five indicators include missing reported values, which are deliberately retained rather than imputed. At the final snapshot date, confirmed cases were available for 171 of 173 country codes.
 
 ## Validation
 

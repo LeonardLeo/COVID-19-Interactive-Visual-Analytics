@@ -48,11 +48,13 @@ PACKAGE="COVID-19-Policy-and-Outcomes-Dashboard.zip"
 URL="http://127.0.0.1:8050"
 def review(browser):
     page=browser.new_page(viewport={"width":1440,"height":1000})
+    page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(URL) else route.abort())
     page.goto(URL)
     page.get_by_role("heading",name="COVID-19 Policy & Outcomes").wait_for()
     page.wait_for_function("document.querySelector('#map .js-plotly-plot')?.layout?.title?.text?.includes('Confirmed cases')")
     page.wait_for_function("document.querySelector('#trend .js-plotly-plot')?.data?.length > 0")
     page.wait_for_function("document.querySelector('#coverage')?.innerText?.includes('/')")
+    page.wait_for_function("document.querySelectorAll('#map .choroplethlayer path').length > 100")
     desktop=check_width(page)
     screenshot(page,"desktop")
     page.locator("#metric").click()
@@ -62,12 +64,13 @@ def review(browser):
     page.locator("#region").click()
     page.get_by_text("Europe",exact=True).last.click()
     page.wait_for_function("document.querySelector('#map .js-plotly-plot')?.data?.[0]?.locations?.length < 70")
+    page.wait_for_function("document.querySelectorAll('#map .choroplethlayer path').length > 20")
     screenshot(page,"filter")
     page.set_viewport_size({"width":390,"height":844})
     page.wait_for_timeout(400)
     mobile=check_width(page)
     screenshot(page,"mobile")
-    print("BROWSER_CHECK "+json.dumps({"desktop":desktop,"mobile":mobile,"metric_filter":"pass","region_filter":"pass","packaged_application":"pass"}))
+    print("BROWSER_CHECK "+json.dumps({"desktop":desktop,"mobile":mobile,"metric_filter":"pass","region_filter":"pass","packaged_application":"pass","offline_map":"pass"}))
     page.close()
 
 if __name__=='__main__':start()

@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parent
 SOURCE=ROOT.parent/"dataset"
 OUT=ROOT.parent/"dist"
 OUT.mkdir(exist_ok=True)
-allowed=["app.py","data.py","requirements.txt","README.md","test_app.py","assets/style.css","package_app.py"]
+allowed=["app.py","data.py","requirements.txt","README.md","test_app.py","assets/style.css","assets/topojson/world_110m.json","THIRD_PARTY_NOTICES.txt","PLOTLY-LICENSE.txt","package_app.py"]
 with zipfile.ZipFile(OUT/"COVID-19-Policy-and-Outcomes-Dashboard.zip","w",zipfile.ZIP_DEFLATED) as archive:
     for path in allowed:
         archive.write(ROOT/path,path)

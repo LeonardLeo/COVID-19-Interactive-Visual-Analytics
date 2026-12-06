@@ -35,8 +35,9 @@ def figures(frame,metric,date,region,countries):
         map_fig=px.choropleth(observed,locations="CountryCode",color=metric,
                               hover_name="CountryName",color_continuous_scale="Teal",
                               labels={metric:label},projection="natural earth")
-        map_fig.update_geos(showframe=False,showcoastlines=True,landcolor="#edf2ef")
-        map_fig=style_figure(map_fig,f"{label} · {date}")
+        map_fig.update_geos(showframe=False,showcoastlines=True,showland=True,landcolor="#edf2ef",fitbounds="locations" if region not in {"All regions","Multiple regions","Unmapped"} else False)
+        map_fig=style_figure(map_fig,f"{label.split(' (')[0]} · {date}")
+        map_fig.update_layout(margin=dict(l=16,r=16,t=54,b=85),coloraxis_colorbar=dict(orientation="h",x=.5,xanchor="center",y=-.12,yanchor="top",len=.75,thickness=12,title=dict(text="")))
     if selected.empty or not selected[metric].notna().any():
         trend=empty_figure("Select countries with available observations")
     else:
@@ -79,12 +80,12 @@ def create_app(frame=None):
                                 html.Div([html.Label("Geographical region",htmlFor="region"),dcc.Dropdown(id="region",options=["All regions",*sorted(frame.Region.unique())],value="All regions",clearable=False)]),
                                 html.Div([html.Label("Compare countries",htmlFor="countries"),dcc.Dropdown(id="countries",options=countries,value=defaults,multi=True)])],className="filters"),
                       html.P("Missing reports remain missing. Cumulative counts may contain revisions; policy scores are ordinal.",className="muted")],className="panel"),
-        html.Div([html.Section(dcc.Graph(id="map",config={"displaylogo":False}),className="panel"),
+        html.Div([html.Section(dcc.Graph(id="map",config={"displaylogo":False,"topojsonURL":"/assets/topojson/"}),className="panel"),
                   html.Section(dcc.Graph(id="trend",config={"displaylogo":False}),className="panel")],className="charts"),
         html.Section([html.H2("Country-level observations"),
-                      dash_table.DataTable(id="observations",columns=[{"name":c,"id":c} for c in ["CountryName","CountryCode","Region","Value"]],page_size=12,sort_action="native",filter_action="native",
+                      dash_table.DataTable(id="observations",columns=[{"name":"Country","id":"CountryName"},{"name":"Region","id":"Region"},{"name":"Reported value","id":"Value"}],page_size=10,sort_action="native",
                           style_table={"overflowX":"auto"},style_header={"backgroundColor":"#eaf1ed","fontWeight":"bold"},
-                          style_cell={"textAlign":"left","padding":"10px","fontFamily":"Arial","fontSize":13,"minWidth":"100px","whiteSpace":"normal"})],className="panel"),
+                          style_cell={"textAlign":"left","padding":"10px","fontFamily":"Arial","fontSize":13,"minWidth":"0","whiteSpace":"normal"},style_cell_conditional=[{"if":{"column_id":"CountryName"},"width":"42%"},{"if":{"column_id":"Region"},"width":"32%"},{"if":{"column_id":"Value"},"width":"26%","textAlign":"right"}])],className="panel"),
         html.Footer("University of Buckingham MSc coursework redevelopment · Historical reported data only. Observational comparisons do not establish policy effectiveness. Missing and ambiguous regions are not silently reassigned.")
     ])
     @app.callback(Output("map","figure"),Output("trend","figure"),Output("observations","data"),Output("coverage","children"),
