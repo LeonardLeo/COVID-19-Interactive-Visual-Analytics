@@ -8,6 +8,10 @@ The [dashboard source](python_files/Dashboard/nav1.py) uses Dash, Plotly, Bootst
 
 ![Original dashboard filtered by geographical scope](img/visualizations/Default%20Parameter%20Filtered%20by%20Scope.jpeg)
 
+## Maintained application package
+
+[COVID-19 Policy and Outcomes Dashboard](portfolio_app/README.md) is the independently runnable version of this coursework. It reads the original CSV directly, bundles its map topology for offline use, and excludes cached Python objects, credentials and coursework submission files. The [verified package and browser screenshots](https://github.com/LeonardLeo/Data-Exploration-and-Visualization-Coursework-2/actions/runs/47703238513/artifacts/16010097248) are available as a separate workflow download. The original dashboard source and assessment material remain unchanged.
+
 ## Data and implementation
 
 - `dataset/OxCGRT_summary20200520.csv`: supplied historical country-level government-response data.
