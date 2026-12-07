@@ -467,14 +467,11 @@ joblib.dump(line_graph_data_input, "joblib_objects/line_graph_data_input.pkl")
 # Note: this question is not related to the OxCGRT data or the previous questions.
 
 # Graph
-# Save the token into an object
-token = "pk.eyJ1IjoiZGF0YXZpczIwMjAiLCJhIjoiY2thM25hemdjMDBuODNlbWJ0NDFwNzlsdiJ9.hCZMoKtMjkURkO2_6u7eQw"
-get_token = open("./mapbox.token", "w")
-get_token.write(token)
-get_token.close()
-
-# Read token for mapbox
-token_passcode = open("./mapbox.token").read()
+# Optional local Mapbox configuration for the legacy visualisation.
+import os
+token_passcode = os.environ.get("MAPBOX_ACCESS_TOKEN", "")
+if not token_passcode:
+    raise RuntimeError("Set MAPBOX_ACCESS_TOKEN for this legacy map, or use the offline dashboard in portfolio_app.")
 
 # Define locations with latitudes and longitudes
 locations = {
