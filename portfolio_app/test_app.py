@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
-from app import create_app, figures, DATA_DIR
-from data import load_data, quality_summary, slice_view, METRICS
+from app import create_app, figures, coverage_figure, DATA_DIR
+from data import load_data, quality_summary, slice_view, METRICS, reporting_coverage
 
 
 class HistoricalSnapshotTests(unittest.TestCase):
@@ -35,6 +35,27 @@ class HistoricalSnapshotTests(unittest.TestCase):
         snap,_,selected=slice_view(self.frame,"StringencyIndex",date,region,[])
         self.assertTrue(snap.Region.eq(region).all())
         self.assertTrue(selected.empty)
+    def test_reporting_coverage_reconciles(self):
+        for metric in METRICS:
+            daily = reporting_coverage(self.frame, metric, "All regions")
+            self.assertEqual(len(daily), 81)
+            self.assertTrue((daily.reported + daily.missing + daily.absent == daily.expected).all())
+            self.assertEqual(int(daily.reported.sum()), int(self.frame[metric].notna().sum()))
+            self.assertEqual(int(daily.present.sum()), len(self.frame))
+            self.assertTrue((daily[["reported","missing","absent"]] >= 0).all().all())
+
+    def test_reporting_coverage_distinguishes_absence(self):
+        import pandas as pd
+        sample = pd.DataFrame({"CountryCode":["A","B","A"], "Region":["R","R","R"],
+                               "Date":pd.to_datetime(["2020-01-01","2020-01-01","2020-01-03"]),
+                               "ConfirmedCases":[0,None,5]})
+        daily = reporting_coverage(sample, "ConfirmedCases", "R")
+        self.assertEqual(daily.reported.tolist(), [1,0,1])
+        self.assertEqual(daily.missing.tolist(), [1,0,0])
+        self.assertEqual(daily.absent.tolist(), [0,2,1])
+        self.assertEqual(len(coverage_figure(sample,"ConfirmedCases","R","2020-01-03").data),3)
+        self.assertEqual(len(coverage_figure(sample,"ConfirmedCases","Unknown","2020-01-03").data),0)
+
     def test_dash_routes(self):
         app=create_app(self.frame)
         client=app.server.test_client()
