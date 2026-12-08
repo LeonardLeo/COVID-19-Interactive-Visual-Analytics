@@ -3,16 +3,16 @@ from pathlib import Path
 from dash import Dash, Input, Output, dcc, html, dash_table
 import plotly.express as px
 import plotly.graph_objects as go
-from data import METRICS, load_data, slice_view, quality_summary
+from data import METRICS, load_data, slice_view, quality_summary, reporting_coverage
 
 ROOT=Path(__file__).resolve().parent
 DATA_DIR=ROOT/"data" if (ROOT/"data").is_dir() else ROOT.parent/"dataset"
-PALETTE=["#126b65","#bd773b","#416b9c","#8a669f","#627e42","#be5664"]
+PALETTE=["#245a83","#b66b25","#13786b","#8a669f","#627e42","#be5664"]
 
 
 def style_figure(fig, title):
     fig.update_layout(template="plotly_white",title=title,margin=dict(l=32,r=24,t=54,b=36),
-        font=dict(family="Arial, sans-serif",color="#19352f",size=13),
+        font=dict(family="Arial, sans-serif",color="#263447",size=13),
         paper_bgcolor="#ffffff",plot_bgcolor="#ffffff",
         legend=dict(orientation="h",y=-.24))
     return fig
@@ -33,7 +33,7 @@ def figures(frame,metric,date,region,countries):
         map_fig=empty_figure("No reported values for this selection")
     else:
         map_fig=px.choropleth(observed,locations="CountryCode",color=metric,
-                              hover_name="CountryName",color_continuous_scale="Teal",
+                              hover_name="CountryName",color_continuous_scale="Blues",
                               labels={metric:label},projection="natural earth")
         map_fig.update_geos(showframe=False,showcoastlines=True,showland=True,landcolor="#edf2ef",fitbounds="locations" if region not in {"All regions","Multiple regions","Unmapped"} else False)
         map_fig=style_figure(map_fig,f"{label.split(' (')[0]} · {date}")
@@ -42,14 +42,37 @@ def figures(frame,metric,date,region,countries):
         trend=empty_figure("Select countries with available observations")
     else:
         trend=px.line(selected,x="Date",y=metric,color="CountryName",markers=False,
-                      color_discrete_sequence=PALETTE,labels={metric:label,"CountryName":"Country"})
+                      color_discrete_sequence=PALETTE,line_dash="CountryName",labels={metric:label,"CountryName":"Country"})
         trend.update_traces(connectgaps=False)
         trend.add_vline(x=date,line_dash="dot",line_color="#71817a")
         trend=style_figure(trend,"Country comparison over time")
+        trend.update_layout(legend_title_text="Country")
     ranked=observed.sort_values([metric,"CountryName"],ascending=[False,True])
     records=ranked[["CountryName","CountryCode","Region",metric]].rename(columns={metric:"Value"}).to_dict("records")
     return map_fig,trend,records,len(snap),len(observed)
 
+
+
+def coverage_figure(frame, metric, region, date):
+    daily = reporting_coverage(frame, metric, region)
+    if not int(daily.expected.max()):
+        return empty_figure("No countries in this region")
+    fig = go.Figure()
+    for column, label, color in (
+        ("reported", "Reported", "#245a83"),
+        ("missing", "Row present, value missing", "#d49a47"),
+        ("absent", "No country-day row", "#a9b3bf"),
+    ):
+        fig.add_trace(go.Bar(x=daily.Date, y=daily[column], name=label,
+                             marker_color=color,
+                             hovertemplate="%{x|%d %b %Y}: %{y} countries<extra>"+label+"</extra>"))
+    fig.add_vline(x=date, line_dash="dot", line_color="#263447")
+    style_figure(fig, "Reporting coverage by date")
+    fig.update_layout(barmode="stack", bargap=0.08, height=310,
+                      yaxis_title="Country codes", xaxis_title=None,
+                      legend=dict(orientation="h", y=-.24),
+                      margin=dict(l=48,r=18,t=52,b=75))
+    return fig
 
 def metric_card(label,value,sub):
     return html.Div([html.P(label,className="metric-label"),html.H2(value),html.P(sub,className="muted")],className="metric")
@@ -70,8 +93,8 @@ def create_app(frame=None):
                      html.H1("COVID-19 Policy & Outcomes"),
                      html.P("Explore reported cases, deaths and government-response measures across countries.",
                             className="intro"),
-                     html.Span(f"{info['date_start']} to {info['date_end']}  •  OxCGRT coursework snapshot",className="date-badge")]),
-        html.Section([metric_card("Country codes",str(info["country_codes"]),"In the original snapshot"),
+                     html.Span(f"{info['date_start']} to {info['date_end']} | OxCGRT historical snapshot",className="date-badge")]),
+        html.Section([metric_card("Country codes",str(info["country_codes"]),"Across the full dataset"),
                       metric_card("Country-day records",f"{info['rows']:,}","Before interactive filtering"),
                       metric_card("Reported values",html.Span(id="coverage"),"Selected indicator and date")],className="metrics"),
         html.Section([html.H2("Explore the snapshot"),
@@ -82,17 +105,18 @@ def create_app(frame=None):
                       html.P("Missing reports remain missing. Cumulative counts may contain revisions; policy scores are ordinal.",className="muted")],className="panel"),
         html.Div([html.Section(dcc.Graph(id="map",config={"displaylogo":False,"topojsonURL":"/assets/topojson/"}),className="panel"),
                   html.Section(dcc.Graph(id="trend",config={"displaylogo":False}),className="panel")],className="charts"),
+        html.Section([html.H2("Reporting completeness"), html.P("The denominator is every country code observed in the selected region during the snapshot. Missing reports and absent rows are shown separately.",className="muted"), dcc.Graph(id="reporting",config={"displaylogo":False})],className="panel coverage-panel"),
         html.Section([html.H2("Country-level observations"),
                       dash_table.DataTable(id="observations",columns=[{"name":"Country","id":"CountryName"},{"name":"Region","id":"Region"},{"name":"Reported value","id":"Value"}],page_size=10,sort_action="native",
-                          style_table={"overflowX":"auto"},style_header={"backgroundColor":"#eaf1ed","fontWeight":"bold"},
+                          style_table={"overflowX":"auto"},style_header={"backgroundColor":"#edf0f4","fontWeight":"bold"},
                           style_cell={"textAlign":"left","padding":"10px","fontFamily":"Arial","fontSize":13,"minWidth":"0","whiteSpace":"normal"},style_cell_conditional=[{"if":{"column_id":"CountryName"},"width":"42%"},{"if":{"column_id":"Region"},"width":"32%"},{"if":{"column_id":"Value"},"width":"26%","textAlign":"right"}])],className="panel"),
-        html.Footer("University of Buckingham MSc coursework redevelopment · Historical reported data only. Observational comparisons do not establish policy effectiveness. Missing and ambiguous regions are not silently reassigned.")
+        html.Footer("Historical reported data only. Observational comparisons do not establish policy effectiveness. Missing and ambiguous regions are not silently reassigned.")
     ])
-    @app.callback(Output("map","figure"),Output("trend","figure"),Output("observations","data"),Output("coverage","children"),
+    @app.callback(Output("map","figure"),Output("trend","figure"),Output("observations","data"),Output("coverage","children"),Output("reporting","figure"),
                   Input("metric","value"),Input("date","value"),Input("region","value"),Input("countries","value"))
     def update(metric,date,region,countries):
         a,b,rows,total,reported=figures(frame,metric,date,region,countries)
-        return a,b,rows,f"{reported}/{total}"
+        return a,b,rows,f"{reported}/{total}",coverage_figure(frame,metric,region,date)
     return app
 
 

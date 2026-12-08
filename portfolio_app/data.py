@@ -59,3 +59,18 @@ def quality_summary(frame):
             "duplicate_country_dates":int(frame.duplicated(["CountryCode","Date"]).sum()),
             "missing_by_metric":{k:int(frame[k].isna().sum()) for k in METRICS},
             "ambiguous_region_codes":int(frame.loc[frame.Region.eq("Multiple regions"),"CountryCode"].nunique())}
+
+
+def reporting_coverage(frame, metric, region):
+    """Distinguish absent country-day rows from rows with missing reports."""
+    if metric not in METRICS:
+        raise ValueError("Unknown indicator.")
+    subset = frame if region == "All regions" else frame.loc[frame.Region.eq(region)]
+    dates = pd.date_range(frame.Date.min(), frame.Date.max(), freq="D")
+    expected = subset.CountryCode.nunique()
+    daily = subset.groupby("Date")[metric].agg(present="size", reported="count")
+    daily = daily.reindex(dates, fill_value=0).rename_axis("Date").reset_index()
+    daily["missing"] = daily.present - daily.reported
+    daily["absent"] = expected - daily.present
+    daily["expected"] = expected
+    return daily
