@@ -1,6 +1,7 @@
 """Run browser checks on the extracted distribution, not the source tree."""
 from pathlib import Path
 import json
+import base64
 import subprocess
 import sys
 import tempfile
@@ -71,5 +72,10 @@ def review(browser):
     screenshot(page,"mobile")
     print("BROWSER_CHECK "+json.dumps({"desktop":desktop,"mobile":mobile,"metric_filter":"pass","region_filter":"pass","packaged_application":"pass","offline_map":"pass"}))
     page.close()
+    # Public, generated previews for the documentation commit.
+    for name in ("desktop","filter","mobile"):
+        encoded = base64.b64encode((OUT/(name+".jpg")).read_bytes()).decode("ascii")
+        for start in range(0, len(encoded), 6000):
+            print(f"PREVIEW_B64 {name} {start} {encoded[start:start+6000]}")
 
 if __name__=='__main__':start()

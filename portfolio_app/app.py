@@ -7,7 +7,7 @@ from data import METRICS, load_data, slice_view, quality_summary, reporting_cove
 
 ROOT=Path(__file__).resolve().parent
 DATA_DIR=ROOT/"data" if (ROOT/"data").is_dir() else ROOT.parent/"dataset"
-PALETTE=["#245a83","#b66b25","#416b9c","#8a669f","#627e42","#be5664"]
+PALETTE=["#245a83","#b66b25","#13786b","#8a669f","#627e42","#be5664"]
 
 
 def style_figure(fig, title):
@@ -42,10 +42,11 @@ def figures(frame,metric,date,region,countries):
         trend=empty_figure("Select countries with available observations")
     else:
         trend=px.line(selected,x="Date",y=metric,color="CountryName",markers=False,
-                      color_discrete_sequence=PALETTE,labels={metric:label,"CountryName":"Country"})
+                      color_discrete_sequence=PALETTE,line_dash="CountryName",labels={metric:label,"CountryName":"Country"})
         trend.update_traces(connectgaps=False)
         trend.add_vline(x=date,line_dash="dot",line_color="#71817a")
         trend=style_figure(trend,"Country comparison over time")
+        trend.update_layout(legend_title_text="Country")
     ranked=observed.sort_values([metric,"CountryName"],ascending=[False,True])
     records=ranked[["CountryName","CountryCode","Region",metric]].rename(columns={metric:"Value"}).to_dict("records")
     return map_fig,trend,records,len(snap),len(observed)
